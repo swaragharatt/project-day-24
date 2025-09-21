@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Text Summarizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #000000; /* Black background */
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background-color: #000000;
+            border: 2px solid #8A2BE2; /* Purple border */
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 700px;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.5); /* Purple glow */
+            color: #ffffff; /* White text */
+        }
+        h1 {
+            color: #8A2BE2; /* Purple for heading */
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 2.2em;
+        }
+        p {
+            color: #dcdcdc;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 220px;
+            margin-bottom: 20px;
+            padding: 15px;
+            box-sizing: border-box;
+            border: 1px solid #8A2BE2; /* Purple border */
+            border-radius: 8px;
+            background-color: #000000;
+            color: #ffffff;
+            font-size: 1.1em;
+            resize: vertical;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .controls label {
+            color: #dcdcdc;
+            font-size: 1.1em;
+        }
+        .controls input[type="range"] {
+            width: 60%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #4A0080; /* Darker purple track */
+            outline: none;
+            border-radius: 5px;
+        }
+        .controls input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8A2BE2; /* Purple thumb */
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+        .controls input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #8A2BE2; /* Purple thumb */
+            cursor: pointer;
+            border: 2px solid #ffffff;
+        }
+        .controls #length-value {
+            color: #8A2BE2;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-left: 10px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #8A2BE2; /* Purple button */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px;
+        }
+        button:hover {
+            background-color: #6A00B0; /* Darker purple on hover */
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.7);
+        }
+        h3 {
+            color: #8A2BE2;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        #summary-output {
+            margin-top: 15px;
+            padding: 20px;
+            border: 1px solid #8A2BE2;
+            background-color: #000000;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            color: #ffffff;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Text Summarizer</h1>
+        <p>Paste your text below and adjust the summary length.</p>
+        
+        <textarea id="text-input" placeholder="Enter or paste your text here..."></textarea>
+        
+        <div class="controls">
+            <label for="summary-length">Summary Length:</label>
+            <input type="range" id="summary-length" min="10" max="90" value="30" oninput="updateLengthValue(this.value)">
+            <span id="length-value">30%</span>
+        </div>
+
+        <button onclick="summarizeText()">Summarize</button>
+        
+        <h3>Summary:</h3>
+        <div id="summary-output">Your summary will appear here.</div>
+    </div>
+
+    <script>
+        function updateLengthValue(val) {
+            document.getElementById('length-value').textContent = val + '%';
+        }
+
+        function summarizeText() {
+            const text = document.getElementById('text-input').value;
+            const summaryOutput = document.getElementById('summary-output');
+            const summaryPercentage = document.getElementById('summary-length').value;
+            
+            if (!text.trim()) {
+                summaryOutput.textContent = "Please enter some text to summarize.";
+                return;
+            }
+
+            const sentences = text.match(/[^.!?]+[.!?]/g) || [text];
+            
+            const wordFrequencies = {};
+            const words = text.toLowerCase().match(/\b\w+\b/g);
+            
+            if (!words) {
+                summaryOutput.textContent = "Could not process the text. Please try again.";
+                return;
+            }
+
+            const stopWords = new Set(["a", "an", "and", "the", "is", "in", "it", "of", "for", "on", "with", "to", "at", "by", "from", "as", "he", "she", "it", "they", "we", "you", "are", "was", "were", "be", "been", "this", "that", "but", "or", "not", "have", "has", "had", "do", "does", "did", "can", "will", "would", "should", "could", "about", "above", "after", "again", "all", "any", "both", "each", "few", "more", "most", "other", "some", "such", "no", "nor", "only", "own", "same", "so", "than", "too", "very", "s", "t", "can", "just", "don", "should", "now"]);
+
+            words.forEach(word => {
+                if (!stopWords.has(word) && word.length > 2) {
+                    wordFrequencies[word] = (wordFrequencies[word] || 0) + 1;
+                }
+            });
+
+            const sentenceScores = sentences.map(sentence => {
+                let score = 0;
+                const sentenceWords = sentence.toLowerCase().match(/\b\w+\b/g) || [];
+                sentenceWords.forEach(word => {
+                    if (wordFrequencies[word]) {
+                        score += wordFrequencies[word];
+                    }
+                });
+                return { sentence, score };
+            });
+
+            sentenceScores.sort((a, b) => b.score - a.score);
+
+            const summaryLength = Math.ceil(sentenceScores.length * (summaryPercentage / 100));
+            const summarySentences = sentenceScores.slice(0, summaryLength);
+
+            const sortedSummary = summarySentences
+                .sort((a, b) => sentences.indexOf(a.sentence) - sentences.indexOf(b.sentence))
+                .map(s => s.sentence)
+                .join(' ');
+            
+            summaryOutput.textContent = sortedSummary.trim() === '' 
+                ? "Could not generate a summary. The text might be too short or complex." 
+                : sortedSummary;
+        }
+    </script>
+
+</body>
+</html>
